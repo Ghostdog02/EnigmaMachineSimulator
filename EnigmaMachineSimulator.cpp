@@ -20,21 +20,41 @@ const char reflectors[][27] =
 };
 
 // Letter Upon Each Rotor turns 
-const char Notch[] = { 'Q', 'E', 'V', 'J', 'Z' };
+const char Notch[] = { 'Q', 'E', 'V', 'J', 'Z', '\0' };
 
 const int MAX_INPUT = 1024;
+
+char rotorProcessing(char currentRotorPositions[], int currentIndex, int chosenRotors[], int chosenReflector, char currentLetter);
+void moveRotor(char currentRotorPositions[], int chosenRotorIndex, int chosenRotors[]);
+char mapLetterToRotor(int chosenRotors[], char currentLetter, int rotorIndex);
+int findPositionInAlphabet(char letter);
 
 int main()
 {
     char chosenReflector = 0;
     int chosenRotors[3] = { 1, 2, 3 };
-    char starRotorPositions[3] = { 'A', 'A', 'A' };
+    char startRotorsLetterIndexes[4] = { 0, 0, 0, '\0' };
+    char plugboardConfig[][3] = 
+    { 
+        "AV",
+        "BS",
+        "CG",
+        "DL",
+        "FU",
+        "HZ",
+        "IN",
+        "KM",
+        "OW",
+        "RX"
+    };
+
+    int plugboardCables = 10;
 
     char input[MAX_INPUT] = { 0 };
 
     
     cout << "Позиции на роторите преди обработката: " 
-        << starRotorPositions[0] << " " << starRotorPositions[1] << " " << starRotorPositions[2] << "\n";
+        << startRotorsLetterIndexes[0] << " " << startRotorsLetterIndexes[1] << " " << startRotorsLetterIndexes[2] << "\n";
 
     cout << "Текст: ";
     cin >> input;
@@ -42,51 +62,70 @@ int main()
     return 0;
 }
 
-void processInput(char input[], int inputSize, char currentRotorPositions[], int chosenRotors[], int chosenReflector)
+void processInput(char input[], int inputSize, char currentRotorsLetterIndexes[], int chosenRotors[], int chosenReflector, int plugboardCables)
 {
     char rotorTransformedText[MAX_INPUT] = { 0 };
 
     for (int i = 0; i < inputSize; i++)
     {
         char currentLetter = input[i];
-        currentLetter = rotorProcessing(currentRotorPositions, i, chosenRotors, chosenReflector, currentLetter);
+
+        for (int i = 0; i < plugboardCables; i++)
+        {
+            if (cu)
+            {
+                /* code */
+            }
+            
+        }
+        
+
+        currentLetter = rotorProcessing(currentRotorsLetterIndexes, i, chosenRotors, chosenReflector, currentLetter);
     }
 }
 
-char rotorProcessing(char currentRotorPositions[], int currentIndex, int chosenRotors[], int chosenReflector, char currentLetter)
+char rotorProcessing(char currentRotorsLetterIndexes[], int currentIndex, int chosenRotors[], int chosenReflector, char currentLetter)
 {
-    currentRotorPositions[2]++;
+    int rightRotorIndex = 2;
+    int middleRotorIndex = 1;
+    int leftRotorIndex = 0;
 
-    moveRotor(currentRotorPositions, 2, chosenRotors);
-    moveRotor(currentRotorPositions, 1, chosenRotors);
-    moveRotor(currentRotorPositions, 0, chosenRotors);
+    currentRotorsLetterIndexes[rightRotorIndex]++;
 
-    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, 2);
-    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, 1);
-    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, 0);
+    moveRotor(currentRotorsLetterIndexes, rightRotorIndex, chosenRotors);
+    moveRotor(currentRotorsLetterIndexes, middleRotorIndex, chosenRotors);
+    moveRotor(currentRotorsLetterIndexes, leftRotorIndex, chosenRotors);
+
+    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, rightRotorIndex);
+    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, middleRotorIndex);
+    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, leftRotorIndex);
     currentLetter = reflectors[chosenReflector][findPositionInAlphabet(currentLetter)];
-    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, 0);
-    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, 1);
-    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, 2);
+    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, leftRotorIndex);
+    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, middleRotorIndex);
+    currentLetter = mapLetterToRotor(chosenRotors, currentLetter, rightRotorIndex);
 
     return currentLetter;
 }
 
-void moveRotor(char currentRotorPositions[], int chosenRotorIndex, int chosenRotors[])
+void moveRotor(char currentRotorsLetterIndexes[], int rotorPositionIndex, int chosenRotors[])
 {
-    if (currentRotorPositions[chosenRotorIndex] == Notch[(chosenRotors[chosenRotorIndex] - 1)] && chosenRotorIndex > 0)
+    int currentRotorIndex = (chosenRotors[rotorPositionIndex] - 1);
+
+    if (currentRotorsLetterIndexes[rotorPositionIndex] == Notch[currentRotorIndex] && currentRotorIndex > 0)
     {
-        currentRotorPositions[chosenRotorIndex - 1]++;
+        currentRotorsLetterIndexes[rotorPositionIndex - 1]++;
     }
-    else if (currentRotorPositions[chosenRotorIndex] == 'Z' + 1)
+    else if (currentRotorsLetterIndexes[rotorPositionIndex] == 'Z' + 1)
     {
-        currentRotorPositions[chosenRotorIndex] = 'A';
+        currentRotorsLetterIndexes[rotorPositionIndex] = 'A';
     }
 }
 
-char mapLetterToRotor(int chosenRotors[], char currentLetter, int rotorIndex)
+char transformLetterWithRotor(int currentRotorPositions[], int chosenRotors[], char currentLetter, int rotorPosition)
 {
-    return rotors[chosenRotors[rotorIndex] - 1][findPositionInAlphabet(currentLetter)];
+    int chosenRotorIndex = chosenRotors[rotorPosition];    
+    int currentLetterOnChosenRotor = currentRotorPositions[rotorPosition];
+    return (rotors[chosenRotorIndex][currentLetterOnChosenRotor] + currentLetter) % 26;
 }
 
 int findPositionInAlphabet(char letter)
