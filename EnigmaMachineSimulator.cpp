@@ -34,7 +34,7 @@ int main()
     char chosenReflector = 0;
     int chosenRotors[3] = { 1, 2, 3 };
     char startRotorsLetterIndexes[4] = { 0, 0, 0, '\0' };
-    char plugboardConfig[][3] = 
+    char plugboardConnectionCables[][3] = 
     { 
         "AV",
         "BS",
@@ -62,26 +62,37 @@ int main()
     return 0;
 }
 
-void processInput(char input[], int inputSize, char currentRotorsLetterIndexes[], int chosenRotors[], int chosenReflector, int plugboardCables)
+void processInput(char input[], const int inputSize, char currentRotorsLetterIndexes[], int chosenRotors[], int chosenReflector, int plugboardCablesCount, 
+    char plugboardConnectionCables[][2])
 {
-    char rotorTransformedText[MAX_INPUT] = { 0 };
+    char cypheredText[MAX_INPUT] = { 0 };
 
     for (int i = 0; i < inputSize; i++)
     {
         char currentLetter = input[i];
 
-        for (int i = 0; i < plugboardCables; i++)
-        {
-            if (cu)
-            {
-                /* code */
-            }
-            
-        }
+        currentLetter = mapLetterToPlugboardCable(currentLetter, plugboardConnectionCables, plugboardCablesCount);
         
-
         currentLetter = rotorProcessing(currentRotorsLetterIndexes, i, chosenRotors, chosenReflector, currentLetter);
+
+        currentLetter = mapLetterToPlugboardCable(currentLetter, plugboardConnectionCables, plugboardCablesCount);
+        
+        cypheredText[i] = currentLetter;
     }
+}
+
+char mapLetterToPlugboardCable(char currentLetter, char plugboardConnectionCables[][2], int plugboardCablesCount)
+{
+    for (int i = 0; i < plugboardCablesCount; i++)
+    {
+        if (plugboardConnectionCables[i][0] == currentLetter)
+        {
+            currentLetter = plugboardConnectionCables[i][1];
+            break;
+        }
+    }
+
+    return currentLetter;
 }
 
 char rotorProcessing(char currentRotorsLetterIndexes[], int currentIndex, int chosenRotors[], int chosenReflector, char currentLetter)
