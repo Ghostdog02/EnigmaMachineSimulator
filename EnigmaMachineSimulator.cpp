@@ -6,11 +6,19 @@ const char Alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     
 const char rotors[][27] = 
 { 
-    "EKMFLGDQVZNTOWYHXUSPAIBRCJ", // First
-    "AJDKSIRUXBLHWTMCQGZNPYFVOE", // Second
-    "BDFHJLCPRTXVZNYEIWGAKMUSQO", // Third
-    "ESOVPZJAYQUIRHXLNFTGKDCMWB", // Fourth
-    "VZBRGITYUPSDNHLXAWMJQOFECK"  // Fifth
+    "EKMFLGDQVZNTOWYHXUSPAIBRCJ", // Rotor I
+    "AJDKSIRUXBLHWTMCQGZNPYFVOE", // Rotor II
+    "BDFHJLCPRTXVZNYEIWGAKMUSQO", // Rotor III
+    "ESOVPZJAYQUIRHXLNFTGKDCMWB", // Rotor IV
+    "VZBRGITYUPSDNHLXAWMJQOFECK"  // Rotor V
+};
+
+const char inverseRotors[5][27] = {
+    "UWYGADFPVZBECKMTHXSLRINQOJ", // Rotor I   inverse
+    "AJPCZWRLFBDKOTYUQGENHXMIVS", // Rotor II  inverse
+    "TAGBPCSDQEUFVNZHYIXJWLRKOM", // Rotor III inverse
+    "HZWVARTNLGUPXQCEJMBSKDYOIF", // Rotor IV  inverse
+    "QCYLXWENFTZOSMVJUDKGIARPHB"  // Rotor V   inverse
 };
 
 const char reflectors[][27] =
@@ -24,11 +32,11 @@ const char Notch[] = { 'Q', 'E', 'V', 'J', 'Z', '\0' };
 
 const int MAX_INPUT = 1024;
 
-int ringSettings[3] = { 0, 0, 0};
+int ringSettings[3] = { 1, 2, 3 };
 
-char rotorProcessing(int currentRotorPositions[], int currentIndex, int chosenRotors[], int chosenReflector, char currentLetter);
+char rotorProcessing(int currentRotorPositions[], int chosenRotors[], int chosenReflector, char currentLetter);
 void moveRotor(int currentRotorPositions[], int chosenRotorIndex, int chosenRotors[]);
-int rotorTransformation(int currentRotorPositions[], int chosenRotors[], char currentLetter, int rotorIndex, bool isLeftDirected);
+char rotorTransformation(int currentRotorPositions[], int chosenRotors[], char currentLetter, int rotorPositionIndex, bool isLeftDirected);
 char mapLetterToPlugboardCable(char currentLetter, char plugboardConnectionCables[][3], int plugboardCablesCount);
 int findPositionInAlphabet(char letter);
 void processInput(char input[], const int inputSize, int currentRotorPositions[], int chosenRotors[], int chosenReflector, 
@@ -38,39 +46,30 @@ void processInput(char input[], const int inputSize, int currentRotorPositions[]
 int main()
 {
     char chosenReflector = 0;
-    int chosenRotors[3] = { 1, 2, 3 };
+    int chosenRotors[3] = { 0, 1, 2 };
     int startRotorPositions[3] = { 0 };
 
     char plugboardConnectionCables[][3] = 
     { 
-        "AV",
-        "BS",
-        "CG",
-        "DL",
-        "FU",
-        "HZ",
-        "IN",
-        "KM",
-        "OW",
-        "RX"
     };
 
-    int plugboardCables = 10;
+    int plugboardCables = 0;
 
-    // char input[MAX_INPUT] = "Hello world";
-    char input[MAX_INPUT] = "YWZZV MVLGLX";
-
+    // char input[MAX_INPUT] = "Hello World";
+    char input[MAX_INPUT] = "AXQCR DIMOB";
+    int inputSize = 11;
     
-    // cout << "Позиции на роторите преди обработката: " 
-    //     << startRotorsLetterIndexes[0] << " " << startRotorsLetterIndexes[1] << " " << startRotorsLetterIndexes[2] << "\n";
-
-    // cout << "Текст: ";
+    cout << "Позиции на роторите преди обработката: " 
+    << startRotorPositions[0] << " " << startRotorPositions[1] << " " << startRotorPositions[2] << "\n";
+    
+    cout << "Текст: ";
+    // char input[MAX_INPUT] = "YWZZV MVLGLX";
     // cin >> input;
+    
 
+    processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCables, plugboardConnectionCables);
 
-    processInput(input, 12, startRotorPositions, chosenRotors, chosenReflector, plugboardCables, plugboardConnectionCables);
-
-    for (int i = 0; i < 12; i++)
+    for (int i = 0; i < inputSize; i++)
     {
         std::cout << input[i];
     }
@@ -94,7 +93,7 @@ void processInput(char input[], const int inputSize, int currentRotorPositions[]
 
         currentLetter = mapLetterToPlugboardCable(currentLetter, plugboardConnectionCables, plugboardCablesCount);
         
-        currentLetter = rotorProcessing(currentRotorPositions, i, chosenRotors, chosenReflector, currentLetter);
+        currentLetter = rotorProcessing(currentRotorPositions, chosenRotors, chosenReflector, currentLetter);
 
         currentLetter = mapLetterToPlugboardCable(currentLetter, plugboardConnectionCables, plugboardCablesCount);
         
@@ -116,7 +115,7 @@ char mapLetterToPlugboardCable(char currentLetter, char plugboardConnectionCable
     return currentLetter;
 }
 
-char rotorProcessing(int currentRotorPositions[], int currentIndex, int chosenRotors[], int chosenReflector, 
+char rotorProcessing(int currentRotorPositions[], int chosenRotors[], int chosenReflector, 
     char currentLetter)
 {
     int rightRotorIndex = 2;
@@ -129,12 +128,28 @@ char rotorProcessing(int currentRotorPositions[], int currentIndex, int chosenRo
     moveRotor(currentRotorPositions, middleRotorIndex, chosenRotors);
     moveRotor(currentRotorPositions, leftRotorIndex, chosenRotors);
 
+    cout << "currentRotorPositions become: " << endl;
+
+    for (size_t i = 0; i < 3; i++)
+    {
+        cout << currentRotorPositions[i] << " ";
+    }
+    
+    cout << endl;
+
     if (currentLetter != ' ' && currentLetter != ',' && currentLetter != '.')
     {        
         currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, rightRotorIndex, true);
         currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, middleRotorIndex, true);
         currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, leftRotorIndex, true);
+
+        cout << "\n";
+        cout << "Input letter for Reflector" << " " << currentLetter << " ";
         currentLetter = reflectors[chosenReflector][findPositionInAlphabet(currentLetter)];
+        cout << "\n";
+        cout << "Output letter for Reflector" << " " << currentLetter;
+        cout << "\n";
+
         currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, leftRotorIndex, false);
         currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, middleRotorIndex, false);
         currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, rightRotorIndex, false);
@@ -145,21 +160,26 @@ char rotorProcessing(int currentRotorPositions[], int currentIndex, int chosenRo
 
 void moveRotor(int currentRotorPositions[], int rotorPositionIndex, int chosenRotors[])
 {
-    int currentRotorIndex = (chosenRotors[rotorPositionIndex] - 1);
+    int currentRotorIndex = chosenRotors[rotorPositionIndex];
 
-    if (currentRotorPositions[rotorPositionIndex] == Notch[currentRotorIndex] && currentRotorIndex > 0)
+    if (rotors[currentRotorIndex][currentRotorPositions[rotorPositionIndex]] == Notch[currentRotorIndex] && currentRotorIndex > 0)
     {
         currentRotorPositions[rotorPositionIndex - 1]++;
     }
-    else if (currentRotorPositions[rotorPositionIndex] == 'Z' + 1)
+    // If it reaches Z + 1 then it resets to A
+    else if (currentRotorPositions[rotorPositionIndex] == 27)
     {
-        currentRotorPositions[rotorPositionIndex] = 'A';
+        currentRotorPositions[rotorPositionIndex] = 0;
     }
 }
 
-int rotorTranformation(int currentRotorPositions[], int chosenRotors[], char currentLetter, int rotorPositionIndex, bool isLeftDirected)
+char rotorTransformation(int currentRotorPositions[], int chosenRotors[], char currentLetter, int rotorPositionIndex, bool isLeftDirected)
 {
-    int chosenRotorIndex = chosenRotors[rotorPositionIndex];    
+    cout << "\n";
+    cout << "Input letter for Rotor" << chosenRotors[rotorPositionIndex] << " " << currentLetter;
+    cout << "\n";
+
+    int chosenRotorIndex = chosenRotors[rotorPositionIndex];  
     int offset = (currentRotorPositions[rotorPositionIndex] - ringSettings[rotorPositionIndex] + 26) % 26;
 
     int shiftIn = (findPositionInAlphabet(currentLetter) + offset) % 26;
@@ -171,12 +191,15 @@ int rotorTranformation(int currentRotorPositions[], int chosenRotors[], char cur
     }
     else
     {
-        wired = Alphabet[shiftIn];
+        wired = inverseRotors[chosenRotorIndex][shiftIn];
     }
 
-    int shiftOut = (findPositionInAlphabet(wired) - offset) % 26;
+    int shiftOut = (findPositionInAlphabet(wired) - offset + 26) % 26;
 
-    return shiftOut;
+    cout << "Output letter for Rotor" << chosenRotors[rotorPositionIndex] << " " << Alphabet[shiftOut];
+    cout << "\n";
+
+    return Alphabet[shiftOut];
 }
 
 int findPositionInAlphabet(char letter)
