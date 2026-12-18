@@ -4,6 +4,7 @@ using namespace std;
 
 const char Alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     
+//Aplhabet -> Rotor
 const char rotors[][27] = 
 { 
     "EKMFLGDQVZNTOWYHXUSPAIBRCJ", // Rotor I
@@ -13,6 +14,7 @@ const char rotors[][27] =
     "VZBRGITYUPSDNHLXAWMJQOFECK"  // Rotor V
 };
 
+//Rotor -> Alphabet
 const char inverseRotors[5][27] = {
     "UWYGADFPVZBECKMTHXSLRINQOJ", // Rotor I   inverse
     "AJPCZWRLFBDKOTYUQGENHXMIVS", // Rotor II  inverse
@@ -34,6 +36,7 @@ const int MAX_INPUT = 1024;
 
 int ringSettings[3] = { 1, 2, 3 };
 
+void printMenu();
 char rotorProcessing(int currentRotorPositions[], int chosenRotors[], int chosenReflector, char currentLetter);
 void moveRotor(int currentRotorPositions[], int chosenRotorIndex, int chosenRotors[]);
 char rotorTransformation(int currentRotorPositions[], int chosenRotors[], char currentLetter, int rotorPositionIndex, bool isLeftDirected);
@@ -46,8 +49,10 @@ void processInput(char input[], const int inputSize, int currentRotorPositions[]
 int main()
 {
     char chosenReflector = 0;
+
+    // Left, middle, right
     int chosenRotors[3] = { 0, 1, 2 };
-    int startRotorPositions[3] = { 0 };
+    int startRotorPositions[3] = { 0, 0, 0 };
 
     char plugboardConnectionCables[][3] = 
     { 
@@ -66,23 +71,62 @@ int main()
     // char input[MAX_INPUT] = "YWZZV MVLGLX";
     // cin >> input;
     
+    printMenu();
+
+    int menuOption = 0; 
+
+    cout << "> ";
+    cin >> menuOption;
+
+    switch (menuOption)
+    {
+        case NULL:
+            cout << "Грешка: Въведете число от 1 до 4 включително";
+            break;
+        case 1:
+        {
+            cin >> input;
+            if (input != NULL)
+            {
+                processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCables, 
+                    plugboardConnectionCables);
+            }
+        }
+        case 2:
+            cout << "Грешка: Въведете число от 1 до 4 включително";
+            break;
+        case 3:
+            cout << "Грешка: Въведете число от 1 до 4 включително";
+            break;
+        case 4:
+            cout << "Грешка: Въведете число от 1 до 4 включително";
+            break;
+        default:
+            break;
+    }
 
     processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCables, plugboardConnectionCables);
 
-    for (int i = 0; i < inputSize; i++)
-    {
-        std::cout << input[i];
-    }
-    
-    std::cout << "\n";
-
     return 0;
+}
+
+void printMenu()
+{
+    cout << "===== ENIGMA I =====" << "\n";
+    cout << "1. Шифриране и дешифриране на текст" << "\n";
+    cout << "2. Шифриране и дешифриране на файл" << "\n";
+    cout << "3. Настройка на машината" << "\n";
+    cout << "4. Изход" << "\n";
 }
 
 void processInput(char input[], const int inputSize, int currentRotorPositions[], int chosenRotors[], int chosenReflector, 
     int plugboardCablesCount, 
     char plugboardConnectionCables[][3])
 {
+    std::cout << "Позиции на роторите преди обработката: " << Alphabet[currentRotorPositions[0]] << " " 
+        << Alphabet[currentRotorPositions[1]] << " "
+        << Alphabet[currentRotorPositions[2]] << "\n";
+
     for (int i = 0; i < inputSize; i++)
     {
         char currentLetter = input[i];
@@ -99,6 +143,18 @@ void processInput(char input[], const int inputSize, int currentRotorPositions[]
         
         input[i] = currentLetter;
     }
+
+    cout << "Резултат: ";
+    for (int i = 0; i < inputSize; i++)
+    {
+        std::cout << input[i];
+    }
+    
+    std::cout << "\n";
+
+    std::cout << "Позиции на роторите след обработката: " << Alphabet[currentRotorPositions[0]] << " " 
+        << Alphabet[currentRotorPositions[1]] << " "
+        << Alphabet[currentRotorPositions[2]] << "\n";
 }
 
 char mapLetterToPlugboardCable(char currentLetter, char plugboardConnectionCables[][3], int plugboardCablesCount)
