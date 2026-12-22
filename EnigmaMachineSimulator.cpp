@@ -48,6 +48,8 @@ void processInput(char input[], const int inputSize, int currentRotorPositions[]
     char plugboardConnectionCables[][3]);
 char encrypt(char currentLetter, char plugboardConnectionCables[][3], int plugboardCablesCount, int currentRotorPositions[],
     int chosenRotors[], int chosenReflector);
+void processInputFile(char plugboardConnectionCables[][3], int plugboardCablesCount, int currentRotorPositions[],
+    int chosenRotors[], int chosenReflector);
 
 int main()
 {
@@ -61,7 +63,7 @@ int main()
     { 
     };
 
-    int plugboardCables = 0;
+    int plugboardCablesCount = 0;
 
     // char input[MAX_INPUT] = "Hello World";
     char input[MAX_INPUT] = "AXQCR DIMOB";
@@ -91,62 +93,16 @@ int main()
             cin >> input;
             if (input != NULL)
             {
-                processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCables, 
+                processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCablesCount, 
                     plugboardConnectionCables);
             }
         }
         case 2:
         {
-            size_t maxCharacterCount = 50; 
-            char inputPath[] = "";
-            char outputPath[] = "";
+            processInputFile(plugboardConnectionCables, plugboardCablesCount, startRotorPositions, 
+                chosenRotors, chosenReflector);
 
-            cout << "Входен файл:" << "\n";
-            cin >> inputPath;
-            cout << "Изходен файл:" << "\n";
-            cin >> outputPath;
-
-            std::ifstream in(inputPath);
-            if (!in.is_open()) {
-                std::cerr << "Cannot open input file\n";
-                return 1;
-            }
-
-            std::ofstream out(outputPath);
-            if (!out.is_open()) {
-                std::cerr << "Cannot open output file\n";
-                return 1;
-            }
-            
-            char* result = new char[maxCharacterCount];
-            int processedCount = 0;
-            char ch;
-
-            while (in.get(ch)) {
-                if (processedCount == maxCharacterCount)
-                {
-                    char* newResult = new char[maxCharacterCount]
-                }
-                
-                
-                // TO DO Remove method and create own!!!
-                if (std::isalpha(ch)) {
-                    char encrypted = encrypt(ch, plugboardConnectionCables, plugboardCables, startRotorPositions,
-                        chosenRotors, chosenReflector);
-                    result += encrypted;
-                    processedCount++;
-                }
-            }
-
-            in.close();
-
-            // --- Write to output file in groups of 5 ---
-            for (size_t i = 0; i < result.size(); i += 5) {
-                out << result.substr(i, 5);
-                if (i + 5 < result.size())
-                    out << ' ';
-            }
-            out.close();
+           
         }
         case 3:
             cout << "Грешка: Въведете число от 1 до 4 включително";
@@ -158,7 +114,7 @@ int main()
             break;
     }
 
-    processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCables, plugboardConnectionCables);
+    processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCablesCount, plugboardConnectionCables);
 
     return 0;
 }
@@ -175,6 +131,78 @@ void printMenu()
     cout << "2. Шифриране и дешифриране на файл" << "\n";
     cout << "3. Настройка на машината" << "\n";
     cout << "4. Изход" << "\n";
+}
+
+void printResult(char* result, char outputPath[], int size)
+{
+    std::ofstream out(outputPath);
+    if (!out.is_open()) {
+        std::cerr << "Cannot open output file\n";
+        return;
+    }
+        
+    for (size_t i = 0; i < size; i++) {
+        out << *(result + i);
+        if ((i + 1) % 5 == 0)
+            out << ' ';
+    }
+
+    out.close();
+
+    delete[] result;
+}
+
+void processInputFile(char plugboardConnectionCables[][3], int plugboardCablesCount, int currentRotorPositions[],
+    int chosenRotors[], int chosenReflector)
+{
+    size_t maxCharacterCount = 50; 
+    char inputPath[] = "";
+    char outputPath[] = "";
+
+    cout << "Входен файл:" << "\n";
+    cin >> inputPath;
+    cout << "Изходен файл:" << "\n";
+    cin >> outputPath;
+
+    std::ifstream in(inputPath);
+    if (!in.is_open()) {
+        std::cerr << "Cannot open input file\n";
+        return;
+    }
+    
+    char* result = new char[maxCharacterCount] { 0 };
+    int processedCount = 0;
+    char ch;
+
+    while (in.get(ch)) 
+    {
+        if (processedCount == maxCharacterCount)
+        {
+            maxCharacterCount *= 2;
+            char* newResult = new char[maxCharacterCount] { 0 };
+
+            for (int i = 0; i < maxCharacterCount / 2; i++)
+            {
+                *(newResult + i) = *(result + i);
+            }
+
+            delete[] result;
+            result = newResult;
+        }
+        
+        // TO DO Remove method and create own!!!
+        if (std::isalpha(ch)) 
+        {
+            char encrypted = encrypt(ch, plugboardConnectionCables, plugboardCablesCount, currentRotorPositions,
+                chosenRotors, chosenReflector);
+            *(result + processedCount) = encrypted;
+            processedCount++;
+        }
+    }
+
+    in.close();
+
+    printResult(result, outputPath, processedCount);
 }
 
 void processInput(char input[], const int inputSize, int currentRotorPositions[], int chosenRotors[], int chosenReflector, 
