@@ -59,7 +59,7 @@ int main()
     // Left, middle, right
     int chosenRotors[3] = { 0, 1, 2 };
     int startRotorPositions[3] = { 0, 0, 0 };
-
+    bool isTracked = false;
     
     int plugboardCablesCount = 0;
     char (*plugboardCables)[3]  = new char[plugboardCablesCount][3];
@@ -106,16 +106,7 @@ int main()
         }
         case 3:
         {
-            cout << "----- НАСТРОЙКИ -----";
-            cout << "1. Преглед на настройките";
-            cout << "2. Промяна на роторите";
-            cout << "3. Промяна на позициите на роторите";
-            cout << "4. Промяна на plugboard";
-            cout << "5. Промяна на рефлектора";
-            cout << "6. Нулиране на настройките";
-            cout << "7. Проследяване на стъпките (вкл./изкл.)";
-            cout << "0. Назад";
-            
+            printMachineOptions();
             int input = 0;
             cout << "> ";
             cin >> input;
@@ -123,6 +114,7 @@ int main()
             switch (input)
             {
                 case 1:
+                {
                     cout << "Ротори (ляв, среден, десен): ";
                     cout << rotors[0] << " " << rotors[1] << " " << rotors[2] << "\n";
                     cout << "Рефлектор: " << (chosenReflector == 0 ? 'B' : 'C');
@@ -134,11 +126,13 @@ int main()
 
                     for (size_t i = 0; i < plugboardCablesCount; i++)
                     {
-                        
+                        cout << plugboardCables[i] << " ";
                     }
-                    
 
+                    cout << "\n";
+                    cout << "Проследяване: " << isTracked ? "включено" : "излключено";
                     break;
+                }
                 
                 default:
                     break;
@@ -157,6 +151,40 @@ int main()
     processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCablesCount, plugboardCables);
 
     return 0;
+}
+
+void showMachineConfiguration(int chosenReflector, int* currentPositions, int plugboardCablesCount, 
+    char (*plugboardCables)[3], bool isTracked)
+{
+    cout << "Ротори (ляв, среден, десен): ";
+    cout << rotors[0] << " " << rotors[1] << " " << rotors[2] << "\n";
+    cout << "Рефлектор: " << (chosenReflector == 0 ? 'B' : 'C');
+    cout << "Позиции на роторите: " 
+        << Alphabet[currentPositions[0]] << " "
+        << Alphabet[currentPositions[1]] << " "
+        << Alphabet[currentPositions[2]] << " " << "\n";
+    cout << "Plugboard: ";
+
+    for (size_t i = 0; i < plugboardCablesCount; i++)
+    {
+        cout << plugboardCables[i] << " ";
+    }
+
+    cout << "\n";
+    cout << "Проследяване: " << isTracked ? "включено" : "излключено";
+}
+
+void printMachineOptions()
+{
+    cout << "----- НАСТРОЙКИ -----";
+    cout << "1. Преглед на настройките";
+    cout << "2. Промяна на роторите";
+    cout << "3. Промяна на позициите на роторите";
+    cout << "4. Промяна на plugboard";
+    cout << "5. Промяна на рефлектора";
+    cout << "6. Нулиране на настройките";
+    cout << "7. Проследяване на стъпките (вкл./изкл.)";
+    cout << "0. Назад";
 }
 
 void printMenu()
