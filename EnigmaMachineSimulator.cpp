@@ -1,4 +1,5 @@
 #include <iostream>
+#include <fstream>
 
 using namespace std;
 
@@ -45,6 +46,8 @@ int findPositionInAlphabet(char letter);
 void processInput(char input[], const int inputSize, int currentRotorPositions[], int chosenRotors[], int chosenReflector, 
     int plugboardCablesCount, 
     char plugboardConnectionCables[][3]);
+char encrypt(char currentLetter, char plugboardConnectionCables[][3], int plugboardCablesCount, int currentRotorPositions[],
+    int chosenRotors[], int chosenReflector);
 
 int main()
 {
@@ -93,8 +96,58 @@ int main()
             }
         }
         case 2:
-            cout << "Грешка: Въведете число от 1 до 4 включително";
-            break;
+        {
+            size_t maxCharacterCount = 50; 
+            char inputPath[] = "";
+            char outputPath[] = "";
+
+            cout << "Входен файл:" << "\n";
+            cin >> inputPath;
+            cout << "Изходен файл:" << "\n";
+            cin >> outputPath;
+
+            std::ifstream in(inputPath);
+            if (!in.is_open()) {
+                std::cerr << "Cannot open input file\n";
+                return 1;
+            }
+
+            std::ofstream out(outputPath);
+            if (!out.is_open()) {
+                std::cerr << "Cannot open output file\n";
+                return 1;
+            }
+            
+            char* result = new char[maxCharacterCount];
+            int processedCount = 0;
+            char ch;
+
+            while (in.get(ch)) {
+                if (processedCount == maxCharacterCount)
+                {
+                    char* newResult = new char[maxCharacterCount]
+                }
+                
+                
+                // TO DO Remove method and create own!!!
+                if (std::isalpha(ch)) {
+                    char encrypted = encrypt(ch, plugboardConnectionCables, plugboardCables, startRotorPositions,
+                        chosenRotors, chosenReflector);
+                    result += encrypted;
+                    processedCount++;
+                }
+            }
+
+            in.close();
+
+            // --- Write to output file in groups of 5 ---
+            for (size_t i = 0; i < result.size(); i += 5) {
+                out << result.substr(i, 5);
+                if (i + 5 < result.size())
+                    out << ' ';
+            }
+            out.close();
+        }
         case 3:
             cout << "Грешка: Въведете число от 1 до 4 включително";
             break;
@@ -108,6 +161,11 @@ int main()
     processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCables, plugboardConnectionCables);
 
     return 0;
+}
+
+void readInputFile(char inputPath[], char outputPath[])
+{
+    
 }
 
 void printMenu()
@@ -130,18 +188,9 @@ void processInput(char input[], const int inputSize, int currentRotorPositions[]
     for (int i = 0; i < inputSize; i++)
     {
         char currentLetter = input[i];
-
-        if (currentLetter >= 'a' && currentLetter <= 'z') {
-            currentLetter = currentLetter - ('a' - 'A'); // Subtract 32
-        }
-
-        currentLetter = mapLetterToPlugboardCable(currentLetter, plugboardConnectionCables, plugboardCablesCount);
         
-        currentLetter = rotorProcessing(currentRotorPositions, chosenRotors, chosenReflector, currentLetter);
-
-        currentLetter = mapLetterToPlugboardCable(currentLetter, plugboardConnectionCables, plugboardCablesCount);
-        
-        input[i] = currentLetter;
+        input[i] = encrypt(currentLetter, plugboardConnectionCables, plugboardCablesCount, currentRotorPositions,
+            chosenRotors, chosenReflector);
     }
 
     cout << "Резултат: ";
@@ -155,6 +204,22 @@ void processInput(char input[], const int inputSize, int currentRotorPositions[]
     std::cout << "Позиции на роторите след обработката: " << Alphabet[currentRotorPositions[0]] << " " 
         << Alphabet[currentRotorPositions[1]] << " "
         << Alphabet[currentRotorPositions[2]] << "\n";
+}
+
+char encrypt(char currentLetter, char plugboardConnectionCables[][3], int plugboardCablesCount, int currentRotorPositions[],
+    int chosenRotors[], int chosenReflector)
+{
+    if (currentLetter >= 'a' && currentLetter <= 'z') {
+            currentLetter = currentLetter - ('a' - 'A'); // Subtract 32
+        }
+
+    currentLetter = mapLetterToPlugboardCable(currentLetter, plugboardConnectionCables, plugboardCablesCount);
+    
+    currentLetter = rotorProcessing(currentRotorPositions, chosenRotors, chosenReflector, currentLetter);
+
+    currentLetter = mapLetterToPlugboardCable(currentLetter, plugboardConnectionCables, plugboardCablesCount);
+
+    return currentLetter;
 }
 
 char mapLetterToPlugboardCable(char currentLetter, char plugboardConnectionCables[][3], int plugboardCablesCount)
