@@ -127,6 +127,11 @@ int main()
                 {
                     changeChosenRotors(startRotorPositions);
                 }
+
+                case 3:
+                {
+                    changeStartRotorPositions(startRotorPositions);
+                }
                 
                 default:
                     break;
@@ -147,43 +152,75 @@ int main()
     return 0;
 }
 
+void changeStartRotorPositions(int* startRotorPositions)
+{
+    cout << "Позиции (ляв, среден, десен):" << "\n";
+    cout << "> ";
+    bool hasExitedCorrectly = true;
+
+    do
+    {
+        for (size_t i = 0; i < 3; i++)
+        {
+            char letter = '\0';
+            cin >> letter;
+
+            if (findPositionInAlphabet(letter) == -1)
+            {
+                cout << "Грешка: неправилно въведен вход." << "\n";
+                cout << "Опитайте пак да въведете три главни латински букви" << "\n";
+                hasExitedCorrectly = false;
+                break;
+            }
+            
+            startRotorPositions[i] = findPositionInAlphabet(letter);
+        }
+    } while (!hasExitedCorrectly);
+}
+
 void changeChosenRotors(int* startRotorPositions)
 {
-    cout << "Ротори (ляв, среден, десен):" << "\n";
+    cout << "Ротори (ляв, среден, десен), като въведете числа от 1 до 5 включително:" << "\n";
     cout << "> ";
     bool hasExitedSuccessfully = true;
 
-    for (size_t i = 0; i < 3; i++)
+    do
     {
-        char* number = new char[3];
-        cin >> number;
+        for (size_t i = 0; i < 3; i++)
+        {
+            char* number = new char[3];
+            cin >> number;
 
-        if (number == "1")
-        {
-            startRotorPositions[i] = 1;
+            if (number == "1")
+            {
+                startRotorPositions[i] = 1;
+            }
+            else if (number == "2")
+            {
+                startRotorPositions[i] = 2;
+            }
+            else if (number == "3")
+            {
+                startRotorPositions[i] = 3;
+            }
+            else if (number == "4")
+            {
+                startRotorPositions[i] = 4;
+            }
+            else if (number == "5")
+            {
+                startRotorPositions[i] = 5;
+            }
+            else
+            {
+                cout << "Грешка: неправилно въведен вход." << "\n";
+                cout << "Опитайте пак да въведете три числа от 1 до 5 включително" << "\n";
+                hasExitedSuccessfully = false;
+                break;
+            }
         }
-        else if (number == "2")
-        {
-            startRotorPositions[i] = 2;
-        }
-        else if (number == "3")
-        {
-            startRotorPositions[i] = 3;
-        }
-        else if (number == "4")
-        {
-            startRotorPositions[i] = 4;
-        }
-        else if (number == "5")
-        {
-            startRotorPositions[i] = 5;
-        }
-        else
-        {
-            cout << "Error invalid character entered" << "\n";
-            hasExitedSuccessfully = false;
-        }
-    }
+    } while (!hasExitedSuccessfully);
+    
     
     if (hasExitedSuccessfully)
     {
