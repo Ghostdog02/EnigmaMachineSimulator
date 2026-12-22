@@ -51,6 +51,10 @@ char encrypt(char currentLetter, char (*plugboardCables)[3], int plugboardCables
 void processInputFile(char (*plugboardCables)[3], int plugboardCablesCount, int currentRotorPositions[],
     int chosenRotors[], int chosenReflector);
 void printResult(char* result, char outputPath[], int size);
+void changeChosenRotors(int* startRotorPositions);
+void printMachineOptions();
+void showMachineConfiguration(int chosenReflector, int* currentPositions, int plugboardCablesCount, 
+    char (*plugboardCables)[3], bool isTracked);
 
 int main()
 {
@@ -58,7 +62,7 @@ int main()
 
     // Left, middle, right
     int chosenRotors[3] = { 0, 1, 2 };
-    int startRotorPositions[3] = { 0, 0, 0 };
+    int* startRotorPositions = new int[3] { 0, 0, 0 };
     bool isTracked = false;
     
     int plugboardCablesCount = 0;
@@ -115,23 +119,13 @@ int main()
             {
                 case 1:
                 {
-                    cout << "Ротори (ляв, среден, десен): ";
-                    cout << rotors[0] << " " << rotors[1] << " " << rotors[2] << "\n";
-                    cout << "Рефлектор: " << (chosenReflector == 0 ? 'B' : 'C');
-                    cout << "Позиции на роторите: " 
-                        << Alphabet[startRotorPositions[0]] << " "
-                        << Alphabet[startRotorPositions[1]] << " "
-                        << Alphabet[startRotorPositions[2]] << " " << "\n";
-                    cout << "Plugboard: ";
+                    showMachineConfiguration(chosenReflector, startRotorPositions, plugboardCablesCount,
+                        plugboardCables, isTracked);
+                }
 
-                    for (size_t i = 0; i < plugboardCablesCount; i++)
-                    {
-                        cout << plugboardCables[i] << " ";
-                    }
-
-                    cout << "\n";
-                    cout << "Проследяване: " << isTracked ? "включено" : "излключено";
-                    break;
+                case 2:
+                {
+                    changeChosenRotors(startRotorPositions);
                 }
                 
                 default:
@@ -151,6 +145,53 @@ int main()
     processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCablesCount, plugboardCables);
 
     return 0;
+}
+
+void changeChosenRotors(int* startRotorPositions)
+{
+    cout << "Ротори (ляв, среден, десен):" << "\n";
+    cout << "> ";
+    bool hasExitedSuccessfully = true;
+
+    for (size_t i = 0; i < 3; i++)
+    {
+        char* number = new char[3];
+        cin >> number;
+
+        if (number == "1")
+        {
+            startRotorPositions[i] = 1;
+        }
+        else if (number == "2")
+        {
+            startRotorPositions[i] = 2;
+        }
+        else if (number == "3")
+        {
+            startRotorPositions[i] = 3;
+        }
+        else if (number == "4")
+        {
+            startRotorPositions[i] = 4;
+        }
+        else if (number == "5")
+        {
+            startRotorPositions[i] = 5;
+        }
+        else
+        {
+            cout << "Error invalid character entered" << "\n";
+            hasExitedSuccessfully = false;
+        }
+    }
+    
+    if (hasExitedSuccessfully)
+    {
+        cout << "Роторите са сменени: " 
+            << startRotorPositions[0] << ""
+            << startRotorPositions[1] << ""
+            << startRotorPositions[2] << "" << "\n";
+    }
 }
 
 void showMachineConfiguration(int chosenReflector, int* currentPositions, int plugboardCablesCount, 
