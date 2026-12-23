@@ -57,10 +57,12 @@ void showMachineConfiguration(int chosenReflector, int* currentPositions, int* p
     char** plugboardCables, bool isTracked);
 void changeStartRotorPositions(int* startRotorPositions);
 void changePlugboardConfiguration(int* plugboardCablesCount, char** plugboardCables);
+int changeChosenReflector();
 
 int main()
 {
-    char chosenReflector = 0;
+    // B(0) or C(1)
+    int chosenReflector = 0;
 
     // Left, middle, right
     int chosenRotors[3] = { 0, 1, 2 };
@@ -137,7 +139,20 @@ int main()
                 {
                     changePlugboardConfiguration(plugboardCablesCount, plugboardCables);
                 }
-                
+                case 5:
+                {
+                    int output = changeChosenReflector();
+                    if (output == -1)
+                    {
+                        cout << "An error has occurred try again\n";
+                    }
+                    else
+                    {
+                        chosenReflector = output;
+                        cout << "Рефлекторът е сменен: " << (output == 0 ? 'B' : 'C') << "\n";
+                    }
+                }
+                           
                 default:
                     break;
             }
@@ -164,6 +179,34 @@ int main()
     delete plugboardCables;
     
     return 0;
+}
+
+int changeChosenReflector()
+{
+    bool hasExitedSuccessfully = true;
+    char inputReflector = '\0';
+
+    do
+    {   
+        inputReflector = '\0';
+        cout << "Рефлектор (B или C):\n";
+        cout << "> ";
+        cin >> inputReflector;
+
+        if (inputReflector != 'C' && inputReflector != 'B')
+        {
+            cout << "Грешка: неправилно въведен вход." << "\n";
+            cout << "Опитайте пак да въведете рефлектор B Или C" << "\n";
+            hasExitedSuccessfully = false;
+        }
+        else
+        {
+            return inputReflector == 'B' ? 0 : 1;
+        }
+    } 
+    while (!hasExitedSuccessfully);
+
+    return -1;
 }
 
 void changePlugboardConfiguration(int* plugboardCablesCount, char** plugboardCables)
@@ -244,7 +287,8 @@ void changeStartRotorPositions(int* startRotorPositions)
             
             startRotorPositions[i] = findPositionInAlphabet(letter);
         }
-    } while (!hasExitedCorrectly);
+    } 
+    while (!hasExitedCorrectly);
 }
 
 void changeChosenRotors(int* startRotorPositions)
@@ -257,39 +301,40 @@ void changeChosenRotors(int* startRotorPositions)
     {
         for (size_t i = 0; i < 3; i++)
         {
-            char* number = new char[3];
+            char number = '\0';
             cin >> number;
 
-            if (number == "1")
+            switch (number)
             {
-                startRotorPositions[i] = 1;
+                case '1':
+                    startRotorPositions[i] = 1;
+                    break;
+                case '2':
+                    startRotorPositions[i] = 2;
+                    break;
+                case '3':
+                    startRotorPositions[i] = 3;
+                    break;
+                case '4':
+                    startRotorPositions[i] = 4;
+                    break;
+                case '5':
+                    startRotorPositions[i] = 5;
+                    break;
+                default:
+                    cout << "Грешка: неправилно въведен вход." << "\n";
+                    cout << "Опитайте пак да въведете три числа от 1 до 5 включително" << "\n";
+                    hasExitedSuccessfully = false;
+                    break;
             }
-            else if (number == "2")
+
+            if (!hasExitedSuccessfully)
             {
-                startRotorPositions[i] = 2;
-            }
-            else if (number == "3")
-            {
-                startRotorPositions[i] = 3;
-            }
-            else if (number == "4")
-            {
-                startRotorPositions[i] = 4;
-            }
-            else if (number == "5")
-            {
-                startRotorPositions[i] = 5;
-            }
-            else
-            {
-                cout << "Грешка: неправилно въведен вход." << "\n";
-                cout << "Опитайте пак да въведете три числа от 1 до 5 включително" << "\n";
-                hasExitedSuccessfully = false;
                 break;
             }
         }
-    } while (!hasExitedSuccessfully);
-    
+    } 
+    while (!hasExitedSuccessfully);
     
     if (hasExitedSuccessfully)
     {
