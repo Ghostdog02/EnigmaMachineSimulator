@@ -33,37 +33,35 @@ const char reflectors[][27] =
 // Letter Upon Each Rotor turns 
 const char Notch[] = { 'Q', 'E', 'V', 'J', 'Z', '\0' };
 
-void printMenu();
-char rotorProcessing(int currentRotorPositions[], int chosenRotors[], int chosenReflector, char currentLetter);
-void moveRotor(int currentRotorPositions[], int chosenRotorIndex, int chosenRotors[]);
-char rotorTransformation(int currentRotorPositions[], int chosenRotors[], char currentLetter, int rotorPositionIndex, bool isLeftDirected);
-char mapLetterToPlugboardCable(char currentLetter, char* plugboardCables, int* plugboardCablesCount);
-int findPositionInAlphabet(char letter);
-void processInput(int currentRotorPositions[], int chosenRotors[], int chosenReflector, 
-    int* plugboardCablesCount, 
-    char* plugboardCables);
-char encrypt(char currentLetter, char* plugboardCables, int* plugboardCablesCount, int currentRotorPositions[],
-    int chosenRotors[], int chosenReflector);
-void processInputFile(char* plugboardCables, int* plugboardCablesCount, int currentRotorPositions[],
-    int chosenRotors[], int chosenReflector);
-void printResult(char* result, char outputPath[], int size);
-void changeChosenRotors(int* startRotorPositions);
-void printMachineOptions();
-void showMachineConfiguration(int chosenReflector, int* currentPositions, int* plugboardCablesCount, 
-    char* plugboardCables, bool isTracked);
-void changeStartRotorPositions(int* startRotorPositions);
-void changePlugboardConfiguration(int* plugboardCablesCount, char* plugboardCables);
+void runMenu(int*, int*, int*, int*, char*, bool*, int*);
+void manageMachineConfiguration(int*, int*, int*, char*, bool*, int*, int*);
+void changeRingSettings(int*);
 int changeChosenReflector();
+void changePlugboardConfiguration(int*, char*);
+void changeStartRotorPositions(int*);
+void changeChosenRotors(int*);
+void showMachineConfiguration(int*, int*, int*, char*, bool);
+void printMachineOptions();
+void printMenu();
+void printResult(char*, char[], int);
+void processInputFile(char*, int*, int*, int*, int*, int*);
+void processInput(int*, int*, int*, int*, char*, int*);
+char encrypt(char, char*, int*, int*, int*, int*, int*);
+char mapLetterToPlugboardCable(char, char*, int*);
+char rotorProcessing(int*, int*, int*, char, int*);
+void moveRotor(int*, int, int*);
+char rotorTransformation(int*, int*, char, int, bool, int*);
+int findPositionInAlphabet(char);
 
 int main()
 {
     // B(0) or C(1)
-    int chosenReflector = 0;
+    int* chosenReflector = new int(0);
 
     // Left, middle, right
     int chosenRotors[3] = { 0, 1, 2 };
     int* startRotorPositions = new int[3] { 0, 0, 0 };
-    bool* isTracked = new bool { false };
+    bool* isTracked = new bool(false);
     
     const int MAX_CABLE_LETTERS = 26;
     int* plugboardCablesCount = 0;
@@ -71,7 +69,7 @@ int main()
 
     int* ringSettings = new int[3] { 0, 1, 2 };
     
-    runMenu();
+    runMenu(startRotorPositions, chosenRotors, chosenReflector, plugboardCablesCount, plugboardCables, isTracked, ringSettings);
 
     delete ringSettings;
     delete plugboardCablesCount;
@@ -81,7 +79,8 @@ int main()
     return 0;
 }
 
-void runMenu()
+void runMenu(int* startRotorPositions, int* chosenRotors, int* chosenReflector, int* plugboardCablesCount,
+    char* plugboardCables, bool* isTracked, int* ringSettings)
 {
     printMenu();
     int menuOption = 0; 
@@ -99,29 +98,21 @@ void runMenu()
                 break;
             case 1:
             {
-                char input[MAX_INPUT] = "AXQCR DIMOB";
-                cout << "Позиции на роторите преди обработката: " 
-                    << startRotorPositions[0] << " " << startRotorPositions[1] << " " << startRotorPositions[2] << "\n";
-    
-                
-
-                if (input != NULL)
-                {
-                    processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCablesCount, 
-                        plugboardCables);
-                }
+                processInput(startRotorPositions, chosenRotors, chosenReflector, plugboardCablesCount, 
+                    plugboardCables, ringSettings);
 
                 break;
             }
             case 2:
             {
                 processInputFile(plugboardCables, plugboardCablesCount, startRotorPositions, 
-                    chosenRotors, chosenReflector);
+                    chosenRotors, chosenReflector, ringSettings);
                 break;
             }
             case 3:
             {
-                manageMachineConfiguration();   
+                manageMachineConfiguration(chosenReflector, startRotorPositions, plugboardCablesCount,
+                    plugboardCables, isTracked, ringSettings, chosenRotors);   
                 break;
             }
             case 4:
@@ -137,7 +128,8 @@ void runMenu()
     while (!hasExitedSuccessfully);
 }
 
-void manageMachineConfiguration(int* chosenReflector)
+void manageMachineConfiguration(int* chosenReflector, int* startRotorPositions, int* plugboardCablesCount, 
+    char* plugboardCables, bool* isTracked, int* ringSettings, int* chosenRotors)
 {
     bool hasExitedSuccessfully = true;
 
@@ -200,14 +192,14 @@ void manageMachineConfiguration(int* chosenReflector)
                 *plugboardCablesCount = 0;
 
                 chosenReflector = 0;
-                isTracked = false;
+                (*isTracked) = false;
 
                 cout << "Настройките са нулирани\n";
             }
             case 8:
             {
-                isTracked = !isTracked;
-                cout << "Проследяването е " << (isTracked ? "включено" : "изключено");
+                *isTracked = !(*isTracked);
+                cout << "Проследяването е " << (*isTracked ? "включено" : "изключено");
             }
                     
             default:
@@ -293,7 +285,8 @@ void changePlugboardConfiguration(int* plugboardCablesCount, char* plugboardCabl
 
             plugboardCablesCount = 0;
 
-            cin >> currentPair;
+            cin >> currentPair[0] >> currentPair[1];
+            currentPair[2] = '\0';
 
             if (findPositionInAlphabet(currentPair[0]) == -1 || findPositionInAlphabet(currentPair[1]) == -1)
             {
@@ -316,7 +309,7 @@ void changePlugboardConfiguration(int* plugboardCablesCount, char* plugboardCabl
             usedLettersIndexes[secondLetterIndex] = true;
             
             plugboardCables[*plugboardCablesCount] = *(currentPair);
-            plugboardCables[*plugboardCablesCount + 1] = *(currentPair + 1);
+            plugboardCables[(*plugboardCablesCount) + 1] = *(currentPair + 1);
 
             (*plugboardCablesCount) += 2;
         }
@@ -412,7 +405,7 @@ void showMachineConfiguration(int* chosenReflector, int* currentPositions, int* 
 {
     cout << "Ротори (ляв, среден, десен): ";
     cout << rotors[0] << " " << rotors[1] << " " << rotors[2] << "\n";
-    cout << "Рефлектор: " << (*chosenReflector == 0 ? 'B' : 'C');
+    cout << "Рефлектор: " << ((*chosenReflector) == 0 ? 'B' : 'C');
     cout << "Позиции на роторите: " 
         << Alphabet[currentPositions[0]] << " "
         << Alphabet[currentPositions[1]] << " "
@@ -472,7 +465,7 @@ void printResult(char* result, char outputPath[], int size)
 }
 
 void processInputFile(char* plugboardCables, int* plugboardCablesCount, int currentRotorPositions[],
-    int chosenRotors[], int chosenReflector)
+    int chosenRotors[], int* chosenReflector, int* ringSettings)
 {
     size_t maxCharacterCount = 50; 
     char inputPath[] = "";
@@ -513,8 +506,8 @@ void processInputFile(char* plugboardCables, int* plugboardCablesCount, int curr
         if (std::isalpha(ch)) 
         {
             char encrypted = encrypt(ch, plugboardCables, plugboardCablesCount, currentRotorPositions,
-                chosenRotors, chosenReflector);
-            *(result + processedCount) = encrypted;
+                chosenRotors, chosenReflector, ringSettings);
+            result[processedCount] = encrypted;
             processedCount++;
         }
     }
@@ -524,9 +517,8 @@ void processInputFile(char* plugboardCables, int* plugboardCablesCount, int curr
     printResult(result, outputPath, processedCount);
 }
 
-void processInput(int currentRotorPositions[], int chosenRotors[], int chosenReflector, 
-    int* plugboardCablesCount, 
-    char* plugboardCables)
+void processInput(int* currentRotorPositions, int* chosenRotors, int* chosenReflector, 
+    int* plugboardCablesCount, char* plugboardCables, int* ringSettings)
 {
     int inputSize = 0;
     const int MAX_INPUT = 2048;
@@ -548,7 +540,7 @@ void processInput(int currentRotorPositions[], int chosenRotors[], int chosenRef
         char currentLetter = input[i];
         
         input[i] = encrypt(currentLetter, plugboardCables, plugboardCablesCount, currentRotorPositions,
-            chosenRotors, chosenReflector);
+            chosenRotors, chosenReflector, ringSettings);
     }
 
     cout << "Резултат: ";
@@ -565,7 +557,7 @@ void processInput(int currentRotorPositions[], int chosenRotors[], int chosenRef
 }
 
 char encrypt(char currentLetter, char* plugboardCables, int* plugboardCablesCount, int currentRotorPositions[],
-    int chosenRotors[], int chosenReflector)
+    int* chosenRotors, int* chosenReflector, int* ringSettings)
 {
     if (currentLetter >= 'a' && currentLetter <= 'z') {
             currentLetter = currentLetter - ('a' - 'A'); // Subtract 32
@@ -573,7 +565,7 @@ char encrypt(char currentLetter, char* plugboardCables, int* plugboardCablesCoun
 
     currentLetter = mapLetterToPlugboardCable(currentLetter, plugboardCables, plugboardCablesCount);
     
-    currentLetter = rotorProcessing(currentRotorPositions, chosenRotors, chosenReflector, currentLetter);
+    currentLetter = rotorProcessing(currentRotorPositions, chosenRotors, chosenReflector, currentLetter, ringSettings);
 
     currentLetter = mapLetterToPlugboardCable(currentLetter, plugboardCables, plugboardCablesCount);
 
@@ -602,8 +594,8 @@ char mapLetterToPlugboardCable(char currentLetter, char* plugboardCables, int* p
     return currentLetter;
 }
 
-char rotorProcessing(int currentRotorPositions[], int chosenRotors[], int chosenReflector, 
-    char currentLetter)
+char rotorProcessing(int* currentRotorPositions, int* chosenRotors, int* chosenReflector, 
+    char currentLetter, int* ringSettings)
 {
     int rightRotorIndex = 2;
     int middleRotorIndex = 1;
@@ -626,26 +618,26 @@ char rotorProcessing(int currentRotorPositions[], int chosenRotors[], int chosen
 
     if (currentLetter != ' ' && currentLetter != ',' && currentLetter != '.')
     {        
-        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, rightRotorIndex, true);
-        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, middleRotorIndex, true);
-        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, leftRotorIndex, true);
+        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, rightRotorIndex, true, ringSettings);
+        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, middleRotorIndex, true, ringSettings);
+        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, leftRotorIndex, true, ringSettings);
 
         cout << "\n";
         cout << "Input letter for Reflector" << " " << currentLetter << " ";
-        currentLetter = reflectors[chosenReflector][findPositionInAlphabet(currentLetter)];
+        currentLetter = reflectors[*chosenReflector][findPositionInAlphabet(currentLetter)];
         cout << "\n";
         cout << "Output letter for Reflector" << " " << currentLetter;
         cout << "\n";
 
-        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, leftRotorIndex, false);
-        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, middleRotorIndex, false);
-        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, rightRotorIndex, false);
+        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, leftRotorIndex, false, ringSettings);
+        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, middleRotorIndex, false, ringSettings);
+        currentLetter = rotorTransformation(currentRotorPositions, chosenRotors, currentLetter, rightRotorIndex, false, ringSettings);
     }    
 
     return currentLetter;
 }
 
-void moveRotor(int currentRotorPositions[], int rotorPositionIndex, int chosenRotors[])
+void moveRotor(int* currentRotorPositions, int rotorPositionIndex, int* chosenRotors)
 {
     int currentRotorIndex = chosenRotors[rotorPositionIndex];
 
@@ -660,7 +652,8 @@ void moveRotor(int currentRotorPositions[], int rotorPositionIndex, int chosenRo
     }
 }
 
-char rotorTransformation(int currentRotorPositions[], int chosenRotors[], char currentLetter, int rotorPositionIndex, bool isLeftDirected)
+char rotorTransformation(int currentRotorPositions[], int chosenRotors[], char currentLetter, int rotorPositionIndex, 
+    bool isLeftDirected, int* ringSettings)
 {
     cout << "\n";
     cout << "Input letter for Rotor" << chosenRotors[rotorPositionIndex] << " " << currentLetter;
