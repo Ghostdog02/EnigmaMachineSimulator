@@ -41,20 +41,22 @@ void printMenu();
 char rotorProcessing(int currentRotorPositions[], int chosenRotors[], int chosenReflector, char currentLetter);
 void moveRotor(int currentRotorPositions[], int chosenRotorIndex, int chosenRotors[]);
 char rotorTransformation(int currentRotorPositions[], int chosenRotors[], char currentLetter, int rotorPositionIndex, bool isLeftDirected);
-char mapLetterToPlugboardCable(char currentLetter, char (*plugboardCables)[3], int plugboardCablesCount);
+char mapLetterToPlugboardCable(char currentLetter, char** plugboardCables, int* plugboardCablesCount);
 int findPositionInAlphabet(char letter);
 void processInput(char input[], const int inputSize, int currentRotorPositions[], int chosenRotors[], int chosenReflector, 
-    int plugboardCablesCount, 
-    char (*plugboardCables)[3]);
-char encrypt(char currentLetter, char (*plugboardCables)[3], int plugboardCablesCount, int currentRotorPositions[],
+    int* plugboardCablesCount, 
+    char** plugboardCables);
+char encrypt(char currentLetter, char** plugboardCables, int* plugboardCablesCount, int currentRotorPositions[],
     int chosenRotors[], int chosenReflector);
-void processInputFile(char (*plugboardCables)[3], int plugboardCablesCount, int currentRotorPositions[],
+void processInputFile(char** plugboardCables, int* plugboardCablesCount, int currentRotorPositions[],
     int chosenRotors[], int chosenReflector);
 void printResult(char* result, char outputPath[], int size);
 void changeChosenRotors(int* startRotorPositions);
 void printMachineOptions();
-void showMachineConfiguration(int chosenReflector, int* currentPositions, int plugboardCablesCount, 
-    char (*plugboardCables)[3], bool isTracked);
+void showMachineConfiguration(int chosenReflector, int* currentPositions, int* plugboardCablesCount, 
+    char** plugboardCables, bool isTracked);
+void changeStartRotorPositions(int* startRotorPositions);
+void changePlugboardConfiguration(int* plugboardCablesCount, char** plugboardCables);
 
 int main()
 {
@@ -65,8 +67,9 @@ int main()
     int* startRotorPositions = new int[3] { 0, 0, 0 };
     bool isTracked = false;
     
-    int plugboardCablesCount = 0;
-    char (*plugboardCables)[3]  = new char[plugboardCablesCount][3];
+    const int MAX_PLUGBOARD_CABLES = 13;
+    int* plugboardCablesCount = 0;
+    char** plugboardCables = new char*[MAX_PLUGBOARD_CABLES];
 
     // char input[MAX_INPUT] = "Hello World";
     char input[MAX_INPUT] = "AXQCR DIMOB";
@@ -122,15 +125,17 @@ int main()
                     showMachineConfiguration(chosenReflector, startRotorPositions, plugboardCablesCount,
                         plugboardCables, isTracked);
                 }
-
                 case 2:
                 {
                     changeChosenRotors(startRotorPositions);
                 }
-
                 case 3:
                 {
                     changeStartRotorPositions(startRotorPositions);
+                }
+                case 4:
+                {
+                    changePlugboardConfiguration(plugboardCablesCount, plugboardCables);
                 }
                 
                 default:
@@ -149,7 +154,71 @@ int main()
 
     processInput(input, inputSize, startRotorPositions, chosenRotors, chosenReflector, plugboardCablesCount, plugboardCables);
 
+    for (size_t i = 0; i < *plugboardCablesCount; i++)
+    {
+        delete[] plugboardCables[i];
+        plugboardCables[i] = nullptr;
+    }
+
+    delete plugboardCablesCount;
+    delete plugboardCables;
+    
     return 0;
+}
+
+void changePlugboardConfiguration(int* plugboardCablesCount, char** plugboardCables)
+{
+    bool hasExitedSucessfully = true;
+
+    do
+    {
+        bool* usedLettersIndexes = new bool[26];
+        char* currentPair = new char[3];
+        cout << "plugboard (двойки букви, празен ред = без кабели):" << "\n";
+
+        while (currentPair != "\n")
+        {
+            for (size_t i = 0; i < *plugboardCablesCount; i++)
+            {
+                delete[] plugboardCables[i];
+                plugboardCables[i] = nullptr;
+            }
+
+            plugboardCablesCount = 0;
+
+            cin >> currentPair;
+
+            if (findPositionInAlphabet(currentPair[0]) == -1 || findPositionInAlphabet(currentPair[1]) == -1)
+            {
+                cout << "Грешка: неправилно въведен вход." << "\n";
+                cout << "Опитайте пак да въведете двойките кабели" << "\n";
+                hasExitedSucessfully = false;  
+                break;
+            }
+
+            int firstLetterIndex = findPositionInAlphabet(currentPair[0]);
+            int secondLetterIndex = findPositionInAlphabet(currentPair[1]);
+
+            if (usedLettersIndexes[firstLetterIndex] || usedLettersIndexes[secondLetterIndex])
+            {
+                cout << "Двойката букви" << currentPair 
+                    << "няма да бъде добавена към plugboard, \nтъй като една от тях вече е използвана" << "\n";
+            }
+
+            usedLettersIndexes[firstLetterIndex] = true;
+            usedLettersIndexes[secondLetterIndex] = true;
+            
+            for (size_t i = 0; i < 3; i++)
+            {
+                plugboardCables[*plugboardCablesCount][i] = *(currentPair + i);
+            }
+
+            (*plugboardCablesCount)++;
+        }
+
+        delete currentPair;
+        delete usedLettersIndexes;
+    } while (!hasExitedSucessfully);
 }
 
 void changeStartRotorPositions(int* startRotorPositions)
@@ -231,8 +300,8 @@ void changeChosenRotors(int* startRotorPositions)
     }
 }
 
-void showMachineConfiguration(int chosenReflector, int* currentPositions, int plugboardCablesCount, 
-    char (*plugboardCables)[3], bool isTracked)
+void showMachineConfiguration(int chosenReflector, int* currentPositions, int* plugboardCablesCount, 
+    char** plugboardCables, bool isTracked)
 {
     cout << "Ротори (ляв, среден, десен): ";
     cout << rotors[0] << " " << rotors[1] << " " << rotors[2] << "\n";
@@ -243,9 +312,14 @@ void showMachineConfiguration(int chosenReflector, int* currentPositions, int pl
         << Alphabet[currentPositions[2]] << " " << "\n";
     cout << "Plugboard: ";
 
-    for (size_t i = 0; i < plugboardCablesCount; i++)
+    for (size_t i = 0; i < *plugboardCablesCount; i++)
     {
-        cout << plugboardCables[i] << " ";
+        for (size_t j = 0; j < 3; j++)
+        {
+            cout << plugboardCables[i][j];
+        }
+
+        cout << " ";
     }
 
     cout << "\n";
@@ -293,7 +367,7 @@ void printResult(char* result, char outputPath[], int size)
     delete[] result;
 }
 
-void processInputFile(char (*plugboardCables)[3], int plugboardCablesCount, int currentRotorPositions[],
+void processInputFile(char** plugboardCables, int* plugboardCablesCount, int currentRotorPositions[],
     int chosenRotors[], int chosenReflector)
 {
     size_t maxCharacterCount = 50; 
@@ -347,8 +421,8 @@ void processInputFile(char (*plugboardCables)[3], int plugboardCablesCount, int 
 }
 
 void processInput(char input[], const int inputSize, int currentRotorPositions[], int chosenRotors[], int chosenReflector, 
-    int plugboardCablesCount, 
-    char (*plugboardCables)[3])
+    int* plugboardCablesCount, 
+    char** plugboardCables)
 {
     std::cout << "Позиции на роторите преди обработката: " << Alphabet[currentRotorPositions[0]] << " " 
         << Alphabet[currentRotorPositions[1]] << " "
@@ -375,7 +449,7 @@ void processInput(char input[], const int inputSize, int currentRotorPositions[]
         << Alphabet[currentRotorPositions[2]] << "\n";
 }
 
-char encrypt(char currentLetter, char (*plugboardCables)[3], int plugboardCablesCount, int currentRotorPositions[],
+char encrypt(char currentLetter, char** plugboardCables, int* plugboardCablesCount, int currentRotorPositions[],
     int chosenRotors[], int chosenReflector)
 {
     if (currentLetter >= 'a' && currentLetter <= 'z') {
@@ -391,9 +465,9 @@ char encrypt(char currentLetter, char (*plugboardCables)[3], int plugboardCables
     return currentLetter;
 }
 
-char mapLetterToPlugboardCable(char currentLetter, char (*plugboardCables)[3], int plugboardCablesCount)
+char mapLetterToPlugboardCable(char currentLetter, char** plugboardCables, int* plugboardCablesCount)
 {
-    for (int i = 0; i < plugboardCablesCount; i++)
+    for (int i = 0; i < *plugboardCablesCount; i++)
     {
         if (plugboardCables[i][0] == currentLetter)
         {
